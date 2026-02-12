@@ -18,7 +18,6 @@ class ValidateSQLView(APIView):
         
         sources = []
 
-        # Handle file upload
         if 'file' in request.FILES:
             uploaded_file = request.FILES['file']
             if uploaded_file.name.endswith('.zip'):
@@ -32,11 +31,8 @@ class ValidateSQLView(APIView):
                 except zipfile.BadZipFile:
                     return Response({"error": "Invalid zip file"}, status=400)
             else:
-                # Assume single SQL or text file
                 content = uploaded_file.read().decode('utf-8', errors='replace')
                 sources.append((uploaded_file.name, content))
-        
-        # Handle raw SQL input
         elif 'sql' in request.data:
             sources.append(('Raw Input', request.data['sql']))
 
@@ -54,7 +50,6 @@ class ValidateSQLView(APIView):
                     "result": validation_result
                 })
 
-        # Handle file output if requested
         if output_format:
             output_format = output_format.lower()
             if output_format not in ['json', 'sql', 'txt']:
@@ -77,11 +72,8 @@ class ValidateSQLView(APIView):
                     os.remove(tmp_path)
                 return Response({"error": str(e)}, status=500)
 
-        # Default JSON response
         response_data = []
         for r in results:
-            # Flatten structure slightly for JSON response to match previous behavior/expectations or keep it structured
-            # Using the structure compatible with core/utils logic
             response_data.append(r)
 
         return Response({"results": response_data})
